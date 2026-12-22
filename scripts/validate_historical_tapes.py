@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from queue_research.data import from_lobster_zip
 from queue_research.experiment import study
+from queue_research.out_of_day import evaluate_days
 
 OFFICIAL_MEMBER = re.compile(
     r"(?P<symbol>[A-Za-z0-9]+)_(?P<day>[0-9]{4}-[0-9]{2}-[0-9]{2})_"
@@ -70,14 +71,23 @@ def evaluate(paths: list[Path], *, research: bool, max_events: int | None,
     dates = set()
     digests = set()
     results = []
+    day_rows = {}
+    unique_windows = []
     for path in paths:
         meta = identity(path)
         key = (meta["symbol"], meta["day"], meta["start"], meta["end"], meta["depth"])
         if key in sessions:
             raise ValueError("duplicate symbol/session/depth: not an independent sample")
+        for prior in unique_windows:
+            if prior["symbol"] == meta["symbol"] and prior["day"] == meta["day"] and max(prior["start"],meta["start"]) < min(prior["end"],meta["end"]):
+                raise ValueError("overlapping symbol/day windows, including alternate depths, are not independent evidence")
+        unique_windows.append(meta)
         sessions.add(key)
         dates.add(meta["day"])
-        digest = sha256(path.read_bytes()).hexdigest()
+        with path.open("rb") as archive_bytes:
+            hasher=sha256()
+            for chunk in iter(lambda: archive_bytes.read(1024*1024), b""): hasher.update(chunk)
+            digest=hasher.hexdigest()
         if digest in digests:
             raise ValueError("duplicate input archive digest")
         digests.add(digest)
@@ -85,6 +95,10 @@ def evaluate(paths: list[Path], *, research: bool, max_events: int | None,
         report = {"input_name": path.name, "sha256": digest,
                   "declared_file_identity": meta, "data_quality": inspect(rows)}
         if research:
+            if meta["symbol"] not in day_rows: day_rows[meta["symbol"]] = {}
+            if meta["day"] in day_rows[meta["symbol"]]:
+                raise ValueError("out-of-day evaluation requires one nonoverlapping archive per symbol/day")
+            day_rows[meta["symbol"]][meta["day"]] = rows
             # Each archive is fit/evaluated separately, with no cross-archive
             # parameter selection. Holding out part of one day remains weak.
             report["research"] = study(
@@ -94,8 +108,9 @@ def evaluate(paths: list[Path], *, research: bool, max_events: int | None,
     return {
         "schema_version": 1, "source_type": "user_supplied_lobster_style_zips",
         "archive_count": len(results), "distinct_dates": len(dates),
-        "independent_day_validation": len(dates) > 1,
         "reports": results,
+        "out_of_day_holdouts": {symbol:evaluate_days(days,horizon=horizon) for symbol,days in day_rows.items()},
+        "independent_day_validation": len(dates)>1,  # availability only, not a completed held-out evaluation
         "limitations": [
             "Archive filenames and hashes do not authenticate Nasdaq or vendor provenance.",
             "Different symbols on one day are not independent trading dates.",

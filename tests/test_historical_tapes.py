@@ -52,6 +52,17 @@ class HistoricalTapeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 module.evaluate([path, path], research=False, max_events=60)
 
+    def test_alternate_depth_rejected_as_overlapping_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a=make_sample(Path(tmp))
+            b=Path(tmp)/"alternate.zip"
+            with ZipFile(a) as src, ZipFile(b,"w") as dst:
+                for name in src.namelist():
+                    content=src.read(name)
+                    dst.writestr(name.replace("_1.csv","_5.csv"),content)
+            with self.assertRaisesRegex(ValueError,"overlapping"):
+                module.evaluate([a,b],research=False,max_events=60)
+
     def test_different_symbols_same_date_not_independent_days(self):
         with tempfile.TemporaryDirectory() as tmp:
             a = make_sample(Path(tmp), ticker="AAPL")
