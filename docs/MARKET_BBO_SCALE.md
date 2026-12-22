@@ -6,6 +6,7 @@ Seven expanding, strictly chronological held-out dates, 78,569 nonoverlapping fi
 10,500 independent seeded synthetic null episodes (3,500 each iid, serial and heteroskedastic), plus 1,000 positive controls. Nominal 5% naive false-positive rates 5.09%, 30.94%, 30.77%; circular-shift rates 4.89%, 9.63%, 9.51%. Dependence still causes overrejection; do not claim calibrated significance. Positive detection 73.3% shift vs 94.7% naive.
 
 ## Reproduce (no paid infrastructure)
+Python 3.11+, NumPy for the synthetic calibration, g++ and unzip for historical replay.
 ```sh
 mkdir -p data replay
 for d in 01 02 03 04 05 06 07 08; do

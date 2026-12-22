@@ -1,11 +1,21 @@
 # Queue Research
 
-**Market microstructure signal research, without pretending a backtest is a trade.** A small, dependency-free Python lab that asks two related questions: Does a best-level order-book imbalance signal survive a chronological holdout? And if it does, would a passive order actually fill under defensible queue assumptions?
+Market microstructure research with a C++17 fixed-point historical quote replayer, chronological validation, queue-aware execution modeling and statistical controls.
 
-**2026-12-21 real-market update:** [118.8M actual Binance best-quote updates, eight days, seven chronological holdouts, and 10,500 synthetic null episodes](docs/MARKET_BBO_SCALE.md). This is BBO research, not validation of the LOBSTER FIFO model.
-Built for **quant research, trading research, and quant developer** roles: hypothesis selection, chronological validation, event-level data integrity, and execution assumptions. It is not a portfolio backtester, a production exchange simulator, or evidence of a profitable strategy.
+[Local release validation](docs/RELEASE_VALIDATION_20261221.md)
 
-**Historical tape validation status (2026-11-17):** Real sample analysis remains **unverified here**. A new [local multi-archive provenance and evaluation gate](docs/HISTORICAL_TAPE_GATE.md) validates user-provided LOBSTER ZIP identities, records SHA-256 and spread/event diagnostics, refuses duplicate sessions, and distinguishes single-day from genuinely multi-date evidence. It can invoke the existing research engine per archive without fitting across tapes. Synthetic ZIP fixtures test the workflow; they are not real NASDAQ market evidence.
+## Measured results
+
+| Experiment | Result |
+|---|---|
+| Historical Binance BTCUSDT best-quote rows | 118,787,812 input rows; 118,787,806 valid unique updates, 8 UTC dates |
+| Native replay throughput | 1.76–1.94M quote rows/s |
+| Expanding chronological evaluation | 7 held-out dates; 78,569 non-overlapping five-second midpoint marks |
+| Synthetic null calibration | 10,500 seeded trials; serial-dependence false positives 30.94% (naive) vs 9.63% (circular shifts) |
+
+[Historical data provenance, method and reproduction](docs/MARKET_BBO_SCALE.md) · [Official archive checksums and reports](evidence/market-bbo-20261221/)
+
+The historical Binance experiment uses best-bid/ask updates, rather than order-level FIFO data; the separate LOBSTER full-depth workflow is documented in [Historical Tape Gate](docs/HISTORICAL_TAPE_GATE.md).
 
 ## What is implemented
 
@@ -14,7 +24,9 @@ Built for **quant research, trading research, and quant developer** roles: hypot
 - **Execution:** makes an order decision using the quote **available at signal time** and activates it only after a stated event latency; compares intentionally naive instant-touch fills with a conservative trade-only FIFO-ahead estimate and an optimistic cancellation-ahead estimate. Tracks partial fills, fee-adjusted conditional markouts, missed fills, quote departure, and execution of the final displayed level.
 - **Research integrity:** 12 fixed null/positive seed pairs; a four-fold **expanding chronological walk-forward** diagnostic with non-overlapping forward labels; holdout-window phase sensitivity; a predeclared 3×3 latency/fee execution grid; explicit exclusion of sessions crossing an auction or halt. These are not multiple independent trading days.
 
-## Reproduce (Python 3.11+, no dependencies or paid infrastructure)
+## Reproduce (Python 3.11+, C++17 for quote replay)
+
+The core Python package uses the standard library; the multiregime null calibration script requires NumPy. No paid infrastructure is needed.
 
 ```bash
 PYTHONPATH=src:. python -m unittest discover -s tests -v
