@@ -1,0 +1,41 @@
+{
+  "scope": "synthetic independent RNG episodes; not exchange days; stylized block-dependence generators",
+  "observations_per_episode": 2048,
+  "train_fraction": 0.5,
+  "random_circular_shifts": 99,
+  "nominal_alpha": 0.05,
+  "results": [
+    {
+      "regime": "iid",
+      "episodes": 3500,
+      "naive_significant": 178,
+      "shift_significant": 171,
+      "naive_fraction": 0.05085714285714286,
+      "shift_fraction": 0.048857142857142856
+    },
+    {
+      "regime": "serial",
+      "episodes": 3500,
+      "naive_significant": 1083,
+      "shift_significant": 337,
+      "naive_fraction": 0.30942857142857144,
+      "shift_fraction": 0.09628571428571428
+    },
+    {
+      "regime": "heteroskedastic",
+      "episodes": 3500,
+      "naive_significant": 1077,
+      "shift_significant": 333,
+      "naive_fraction": 0.3077142857142857,
+      "shift_fraction": 0.09514285714285714
+    },
+    {
+      "regime": "predictive",
+      "episodes": 1000,
+      "naive_significant": 947,
+      "shift_significant": 733,
+      "naive_fraction": 0.947,
+      "shift_fraction": 0.733
+    }
+  ]
+}

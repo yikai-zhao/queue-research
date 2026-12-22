@@ -1,0 +1,132 @@
+{
+  "scope": "real Binance USD-M BTCUSDT BBO snapshots; 5-second nonoverlapping midpoint markouts, no execution or alpha claim",
+  "horizon_s": 5,
+  "threshold_grid": [
+    0.15,
+    0.25,
+    0.35,
+    0.45
+  ],
+  "days": 8,
+  "holdout_days": 7,
+  "test_signals": 78569,
+  "folds": [
+    {
+      "training_days": [
+        "2024-01-01"
+      ],
+      "test_day": "2024-01-02",
+      "threshold": 0.45,
+      "training_signals": 11278,
+      "training_mean_markout_bps": 0.3238906049193599,
+      "test_signals": 11215,
+      "test_mean_markout_bps": 0.4178416759183136,
+      "test_positive_fraction": 0.5670976370931787,
+      "test_zero_fraction": 0.10780205082478823
+    },
+    {
+      "training_days": [
+        "2024-01-01",
+        "2024-01-02"
+      ],
+      "test_day": "2024-01-03",
+      "threshold": 0.45,
+      "training_signals": 22493,
+      "training_mean_markout_bps": 0.37073456798579235,
+      "test_signals": 11891,
+      "test_mean_markout_bps": 0.3672875084891725,
+      "test_positive_fraction": 0.5350264906231603,
+      "test_zero_fraction": 0.1496930451602052
+    },
+    {
+      "training_days": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03"
+      ],
+      "test_day": "2024-01-04",
+      "threshold": 0.45,
+      "training_signals": 34384,
+      "training_mean_markout_bps": 0.3695424732767909,
+      "test_signals": 11491,
+      "test_mean_markout_bps": 0.42809915040403446,
+      "test_positive_fraction": 0.5589591854494822,
+      "test_zero_fraction": 0.12897049865111826
+    },
+    {
+      "training_days": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04"
+      ],
+      "test_day": "2024-01-05",
+      "threshold": 0.45,
+      "training_signals": 45875,
+      "training_mean_markout_bps": 0.38421004334478337,
+      "test_signals": 11577,
+      "test_mean_markout_bps": 0.42154669425852975,
+      "test_positive_fraction": 0.5524747343871469,
+      "test_zero_fraction": 0.13440442256197632
+    },
+    {
+      "training_days": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05"
+      ],
+      "test_day": "2024-01-06",
+      "threshold": 0.45,
+      "training_signals": 57452,
+      "training_mean_markout_bps": 0.3917336527513914,
+      "test_signals": 10955,
+      "test_mean_markout_bps": 0.3412075715486377,
+      "test_positive_fraction": 0.49602921040620723,
+      "test_zero_fraction": 0.33071656777727065
+    },
+    {
+      "training_days": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05",
+        "2024-01-06"
+      ],
+      "test_day": "2024-01-07",
+      "threshold": 0.45,
+      "training_signals": 68407,
+      "training_mean_markout_bps": 0.38364218229403807,
+      "test_signals": 10757,
+      "test_mean_markout_bps": 0.34867059779224063,
+      "test_positive_fraction": 0.4874965138979269,
+      "test_zero_fraction": 0.3247187877661058
+    },
+    {
+      "training_days": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05",
+        "2024-01-06",
+        "2024-01-07"
+      ],
+      "test_day": "2024-01-08",
+      "threshold": 0.45,
+      "training_signals": 79164,
+      "training_mean_markout_bps": 0.3788901569481001,
+      "test_signals": 10683,
+      "test_mean_markout_bps": 0.45002109260250883,
+      "test_positive_fraction": 0.5622016287559675,
+      "test_zero_fraction": 0.12505850416549658
+    }
+  ],
+  "limitations": [
+    "Event times are exchange timestamps, not arrival timestamps.",
+    "Best quote only; no FIFO, order IDs or fills.",
+    "Serial dependence, same instrument and short time window; no statistical profitability claim."
+  ]
+}
